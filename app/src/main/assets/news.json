@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "title": "New yoga studio opens Monday",
+    "date": "2 Dec",
+    "category": "Classes"
+  },
+  {
+    "id": 2,
+    "title": "Winter opening hours",
+    "date": "28 Nov",
+    "category": "Notice"
+  },
+  {
+    "id": 3,
+    "title": "New dumbells arrived!",
+    "date": "25 Nov",
+    "category": "Equipment"
+  }
+]

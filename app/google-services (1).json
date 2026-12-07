@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "95560746499",
+    "project_id": "gymfit-fe835",
+    "storage_bucket": "gymfit-fe835.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:95560746499:android:f46a6ffa39dbe65d39b036",
+        "android_client_info": {
+          "package_name": "com.example.gymfit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBW8yNjg32rszbRv0mubQPesLP830_eCYw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
