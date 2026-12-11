@@ -135,7 +135,7 @@ class ProgressFragment : Fragment(R.layout.fragment_progress), SensorEventListen
      override fun onPause() {
         super.onPause()
         sensorManager.unregisterListener(this)
-    }
+       }
 
     override fun onResume() {
         super.onResume()

@@ -9,7 +9,9 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.gymfit.databinding.FragmentWorkoutsBinding
 import kotlinx.coroutines.launch
 
@@ -18,11 +20,13 @@ class WorkoutsFragment : Fragment() {
     private var _binding: FragmentWorkoutsBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var database: AppDatabase
+    private val repository = WorkoutRepository()
     private lateinit var adapter: WorkoutAdapter
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
     ): View {
         _binding = FragmentWorkoutsBinding.inflate(inflater, container, false)
         return binding.root
@@ -31,60 +35,58 @@ class WorkoutsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Connect to the database
-        database = AppDatabase.getDatabase(requireContext())
-
-        // Setup the RecyclerView adapter
-        adapter = WorkoutAdapter(emptyList(),
+        adapter = WorkoutAdapter(
+            emptyList(),
             onEditClick = { workout -> showEditDialog(workout) },
-            onDeleteClick = { workout -> deleteWorkout(workout) }
-        )
+        ) { workout -> deleteWorkout(workout) }
         binding.rvWorkouts.adapter = adapter
 
-        // Listen to the database for changes (Read)
-        lifecycleScope.launch {
-            database.workoutDao().getAllWorkouts().collect { workoutList ->
-                adapter.updateList(workoutList)
-                binding.tvSubtitle.text = "${workoutList.size} routines saved on your phone"
+        // Escuchar cambios en Firestore (Read). Ligado a la vista para no tocar un binding nulo.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                repository.getAll().collect { workoutList ->
+                    adapter.updateList(workoutList)
+                    binding.tvSubtitle.text =
+                        getString(R.string.routines_saved_count, workoutList.size)
+                }
             }
         }
 
-        // Add Workout Button click
-        binding.btnAddWorkout.setOnClickListener {
-            showAddDialog()
-        }
+        binding.btnAddWorkout.setOnClickListener { showAddDialog() }
     }
 
     private fun showAddDialog() {
         val builder = AlertDialog.Builder(requireContext())
-        builder.setTitle("New Workout")
+        builder.setTitle(getString(R.string.new_workout))
 
         val inputLayout = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(50, 20, 50, 0)
         }
-        val etName = EditText(requireContext()).apply { hint = "Workout name (e.g. Leg day)" }
-        val etDetails = EditText(requireContext()).apply { hint = "Details (e.g. Squat 3x10)" }
+        val etName = EditText(requireContext()).apply {
+            hint = getString(R.string.workout_name_hint)
+        }
+        val etDetails = EditText(requireContext()).apply {
+            hint = getString(R.string.workout_details_hint)
+        }
         inputLayout.addView(etName)
         inputLayout.addView(etDetails)
         builder.setView(inputLayout)
 
-        builder.setPositiveButton("Save") { _, _ ->
-            val name = etName.text.toString()
-            val details = etDetails.text.toString()
+        builder.setPositiveButton(getString(R.string.save)) { _, _ ->
+            val name = etName.text.toString().trim()
+            val details = etDetails.text.toString().trim()
             if (name.isNotEmpty()) {
-                lifecycleScope.launch {
-                    database.workoutDao().insertWorkout(Workout(name = name, details = details))
-                }
+                repository.insert(Workout(name = name, details = details))
             }
         }
-        builder.setNegativeButton("Cancel", null)
+        builder.setNegativeButton(getString(R.string.cancel), null)
         builder.show()
     }
 
     private fun showEditDialog(workout: Workout) {
         val builder = AlertDialog.Builder(requireContext())
-        builder.setTitle("Edit Workout")
+        builder.setTitle(getString(R.string.edit_workout))
 
         val inputLayout = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
@@ -96,21 +98,18 @@ class WorkoutsFragment : Fragment() {
         inputLayout.addView(etDetails)
         builder.setView(inputLayout)
 
-        builder.setPositiveButton("Update") { _, _ ->
-            val updated = workout.copy(name = etName.text.toString(), details = etDetails.text.toString())
-            lifecycleScope.launch {
-                database.workoutDao().updateWorkout(updated)
-            }
+        builder.setPositiveButton(getString(R.string.update)) { _, _ ->
+            repository.update(
+                workout.copy(name = etName.text.toString(), details = etDetails.text.toString())
+            )
         }
-        builder.setNegativeButton("Cancel", null)
+        builder.setNegativeButton(getString(R.string.cancel), null)
         builder.show()
     }
 
     private fun deleteWorkout(workout: Workout) {
-        lifecycleScope.launch {
-            database.workoutDao().deleteWorkout(workout)
-            Toast.makeText(requireContext(), "Deleted", Toast.LENGTH_SHORT).show()
-        }
+        repository.delete(workout)
+        Toast.makeText(requireContext(), getString(R.string.deleted), Toast.LENGTH_SHORT).show()
     }
 
     override fun onDestroyView() {

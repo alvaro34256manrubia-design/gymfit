@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">GymFit</string>
+    <string name="routines_saved_count">%1$d routines saved in your account</string>
+    <string name="new_workout">New Workout</string>
+    <string name="edit_workout">Edit Workout</string>
+    <string name="workout_name_hint">Workout name (e.g. Leg day)</string>
+    <string name="workout_details_hint">Details (e.g. Squat 3x10)</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="update">Update</string>
+    <string name="deleted">Deleted</string>
 </resources>

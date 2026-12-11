@@ -1,11 +1,9 @@
 package com.example.gymfit
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
-
-@Entity(tableName = "workouts")
+// Modelo plano (ya no es una entidad de Room).
+// El id es el identificador del documento en Firestore.
 data class Workout(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val name: String,
-    val details: String
+    val id: String = "",
+    val name: String = "",
+    val details: String = ""
 )
