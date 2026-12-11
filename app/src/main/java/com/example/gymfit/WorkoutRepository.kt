@@ -11,9 +11,18 @@ import kotlinx.coroutines.flow.callbackFlow
 class WorkoutRepository {
 
     private fun collection(): CollectionReference? {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return null
-        return FirebaseFirestore.getInstance()
-            .collection("users").document(uid).collection("workouts")
+        val uid = try {
+            FirebaseAuth.getInstance().currentUser?.uid
+        } catch (e: Exception) {
+            null
+        } ?: return null
+
+        return try {
+            FirebaseFirestore.getInstance()
+                .collection("users").document(uid).collection("workouts")
+        } catch (e: Exception) {
+            null
+        }
     }
 
     // Equivale a getAllWorkouts(): emite la lista cada vez que cambia

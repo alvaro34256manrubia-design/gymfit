@@ -28,12 +28,26 @@ class LoginFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        // Already signed in? Skip the login screen.
-        if (auth.currentUser != null) goHome()
+        super.onViewCreated(view, savedInstanceState)
+
+        // Postpone auto-login check to next frame to allow main window to gain focus (prevents ANR)
+        view.post {
+            if (isAdded && _binding != null) {
+                try {
+                    if (auth.currentUser != null) {
+                        goHome()
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        }
 
         binding.btnLogin.setOnClickListener { login() }
         binding.tvRegister.setOnClickListener {
-            findNavController().navigate(R.id.registerFragment)
+            try {
+                findNavController().navigate(R.id.registerFragment)
+            } catch (_: Exception) {
+            }
         }
         binding.btnGoogle.setOnClickListener { toast("Google login comes next") }
         binding.btnFacebook.setOnClickListener { toast("Facebook login is optional") }
@@ -62,13 +76,18 @@ class LoginFragment : Fragment() {
     }
 
     private fun goHome() {
-        findNavController().navigate(R.id.homeFragment, null, navOptions {
-            popUpTo(R.id.loginFragment) { inclusive = true }
-        })
+        try {
+            findNavController().navigate(R.id.homeFragment, null, navOptions {
+                popUpTo(R.id.loginFragment) { inclusive = true }
+            })
+        } catch (_: Exception) {
+        }
     }
 
     private fun toast(message: String) {
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        context?.let {
+            Toast.makeText(it, message, Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onDestroyView() {

@@ -1,6 +1,8 @@
 package com.example.gymfit
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.io.File
 import java.net.HttpURLConnection
@@ -10,18 +12,22 @@ class NewsRepository(private val context: Context) {
 
     private val cacheFile = File(context.cacheDir, "news_cache.json")
 
-    // 1. Load the saved copy. On the very first launch, preload it from assets.
-    fun loadCached(): List<News> {
-        if (!cacheFile.exists()) {
-            val seed = context.assets.open("news.json").bufferedReader().use { it.readText() }
-            cacheFile.writeText(seed)
+    // 1. Load the saved copy off the main thread. On the very first launch, preload it from assets.
+    suspend fun loadCached(): List<News> = withContext(Dispatchers.IO) {
+        try {
+            if (!cacheFile.exists()) {
+                val seed = context.assets.open("news.json").bufferedReader().use { it.readText() }
+                cacheFile.writeText(seed)
+            }
+            parse(cacheFile.readText())
+        } catch (e: Exception) {
+            emptyList()
         }
-        return parse(cacheFile.readText())
     }
 
-    // 2. Download fresh news and save it. Returns null if we are offline or it fails.
-    fun refresh(): List<News>? {
-        return try {
+    // 2. Download fresh news and save it off the main thread. Returns null if offline or fails.
+    suspend fun refresh(): List<News>? = withContext(Dispatchers.IO) {
+        try {
             val connection = URL(NEWS_URL).openConnection() as HttpURLConnection
             connection.connectTimeout = 5000
             connection.readTimeout = 5000
